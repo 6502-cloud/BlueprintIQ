@@ -2,7 +2,7 @@
 
 Master curriculum
 
-- [1 Discovery, Governance &amp; Cutover Planning](1-discovery-governance-cutover-planning/README.md)
+- [1 Discovery, Project Creation Steps](1-discovery-project-creation-steps/README.md)
 - [2 Company Structure, Grant Costing &amp; General Ledger](2-company-structure-grant-costing-general-ledger/README.md)
 - [3 Employee Data Migration &amp; Record Maintenance](3-employee-data-migration-record-maintenance/README.md)
 - [4 Payroll Funding, Direct Deposit &amp; Garnishments](4-payroll-funding-direct-deposit-garnishments/README.md)
