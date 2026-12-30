@@ -73,7 +73,15 @@ Step 3:
 
 In intro call use PowerPoint (which is very well built) PLAID and a few other pages are kind of useless because of my process
 
-Fill in PowerPoint during call and then after call send PDF of PowerPoint in recap of intro call to client.
+Fill in PowerPoint during the call, then after the call send a PDF of the PowerPoint as a recap of the intro call to the client.
+
+
+
+**Important**  
+Add this to client Docs
+
+
+
 
 Ask Intro and  Alignment questions.  (this process needs to be flushed out  A LOT )
 
