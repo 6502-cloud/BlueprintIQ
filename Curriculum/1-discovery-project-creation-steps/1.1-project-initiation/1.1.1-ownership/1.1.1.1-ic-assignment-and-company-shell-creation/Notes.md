@@ -12,7 +12,7 @@ Proposal will have all items needed for integrations, General Ledger Needs, Time
 
 
 
-He need to Cereatey \[1\]
+
 
 
 
