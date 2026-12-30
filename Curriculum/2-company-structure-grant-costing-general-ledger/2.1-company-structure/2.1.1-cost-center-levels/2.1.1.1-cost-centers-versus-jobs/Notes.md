@@ -1,10 +1,3 @@
 # 2.1.1.1 Cost centers versus jobs
 
-\[1\] this is a test - Sean
-
-![image.png](Images/image-1-a3c92336.jpg)
-
-## References
-
-1. [How to Create Company (1234)](https://login.microsoftonline.com/e0d9abbc-a5c2-4590-aa27-86b9a8be4f6e/saml2?SAMLRequest=rZJPb6MwEMW%2fCvLdYAwBYiWRklbdVmq1UUP3sBdkjGmtBZt6TP98%2bzWkzXa1Uk579Mwb%2b%2f3eeAW87wa2Hd2TvpfPowQXvPWdBjY11mi0mhkOCpjmvQTmBDts724ZDQnjANI6ZTQKbi7XqKJpnDZtm2EiCoLTmha4yGiO00bkIuFJwZMaBT%2bkBT%2bzRv4KPwgwyhsNjmvnS4RmOKY4IWVcMBKzOAtzUpC8%2bImCS%2b9Nae7m4SfnBmBR1JlHpcNeCWvAtM7oTmkZCtNHkjRLXtcC84WgOF0sCebcuymyesmLWqZtJqMJkqLgylgh5wzWqOUdyMnY3vOpF3mq7K1xRphup3Sj9OP5bOqjCNh1We7x%2fvuhRMH2M68Lo2HspT1I%2b6KEfLi%2f%2fQPk%2bsGaJs8XNE%2fIQmkX1lQcKSeqf9tGn%2bhnxY5eVPG2evBvVaUdwV1Z7%2b7V2F87DkfiIQIw0Wl94sMO%2brL54Tze8JEF2qwmNZvXaKcce%2b7Oj04V1eB2ljKpnXLvaPO%2f8b9xJ1%2f5ezUxr6IvHjfH099ffvMb&RelayState=StateProperties%3deyJUSUQiOiI2MGM3MzMwMS00MTExLTQ4YmUtOGU1NS02NzEyZTdkYzk2NzYifQ&SigAlg=http%3a%2f%2fwww.w3.org%2f2001%2f04%2fxmldsig-more%23rsa-sha256&Signature=rw4yw%2bPs4HK2T%2bbwroMpUOBXndj1IzAaKtswPtWlI8CrAxPts3l%2bU%2fL0TLf9a07LWvna9W2OneyD8MZFD1EsEdd%2fvPwAoZoUTGEF7YC3Ud%2bSpIvrCaEHfHSl9lf3kcw2nE4hqfaybWHKpUMUPtlIr34ReiRvujVdI4LIzXGRmwu8jmHWyY0DEiZf1J5cQ3ud2Omer751yG7qJV8h8UdiexdoQ3AHQgAhMPq3Xdy10eEglk5Gmcf86dSlPruERvcrcR8dmCGYjKIMA5gezmlTC%2bzeoiRg2nSe3h%2bBsUy6DhUwvgXtTsz58vGAsaBCHstJlHcCnyhAIIsnNViNw%2bknzw%3d%3d)
-2. [GL PR](Files/gl-pr-18f197cb.xlsx)
+_No notes yet._
