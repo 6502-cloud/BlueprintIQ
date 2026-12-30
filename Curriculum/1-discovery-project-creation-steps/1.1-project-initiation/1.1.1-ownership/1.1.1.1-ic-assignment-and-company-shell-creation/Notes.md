@@ -1,5 +1,8 @@
 # 1.1.1.1 IC assignment and company shell creation
 
+\[1\] 
+
+
 Outlook Needs:  Create a folder for client
 
 Client Files: Find clients account and look at provided information : IE; Taxes, 8655, POAs, Proposal
@@ -9,7 +12,11 @@ Proposal will have all items needed for integrations, General Ledger Needs, Time
 
 
 
+He need to Cereatey \[1\]
 
+
+
+![image.png](Images/image-1-af1dc3ad.jpg)
 
 
 
@@ -77,3 +84,7 @@ double check first check date
 request all additional needs as in, time and labor? Differentials, COA (chart of accounts), Workers comp codes, others
 
 talk about cost center structure, i personally build a 999 employee code to allow time for the client to think of their cost center structure needs.
+
+## References
+
+1. [how to Add Client (1234)](https://paylocity.egain.cloud/system/templates/selfservice/pcty/help/agent/locale/en-US/portal/308600000001000/content/PCTY-74375/Tax-Facts-Table-of-Contents)
