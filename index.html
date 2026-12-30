@@ -4,6 +4,7 @@
 <!-- BlueprintIQ Worker v1 -->
 <!-- BlueprintIQ Resources v2 -->
 <!-- Workflow IQ Organized v3 -->
+<!-- Workflow IQ Collaboration v4 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Workflow IQ: Master Curriculum</title>
@@ -115,6 +116,16 @@ dialog{width:min(430px,calc(100% - 28px));border:1px solid var(--line);border-ra
 #resourceDialog{width:min(475px,calc(100% - 28px))}#resourceDialog label:not(.inline-check){display:block;font-size:12px;font-weight:600;margin:11px 0 4px}#resourceDialog input:not([type=checkbox]),#resourceDialog select{font:inherit;width:100%;border:1px solid var(--strong);border-radius:6px;padding:8px;color:var(--ink);background:white}
 #resourceDialog input[type=file]{font-size:12px}#resourceDialog .inline-check{display:flex;align-items:center;gap:7px;margin:12px 0;font-size:12px;color:var(--muted)}#resourceDialog .inline-check[hidden]{display:none}#resourceError{min-height:16px;color:#a43a36;font-size:12px;margin-top:7px}
 #noteNavigation{display:flex;justify-content:space-between;gap:6px;padding:10px 0 0;border-top:1px solid var(--line);margin-top:10px}#noteNavigation[hidden]{display:none}#noteNavigation button{font:inherit;font-size:12px;color:var(--muted);background:none;border:0;display:flex;gap:5px;align-items:center;padding:3px 0;max-width:48%}#noteNavigation button:disabled{opacity:.35;cursor:default}
+/* Two focused learning blocks; no extra toolbar clutter. */
+.note-editor [data-learning-block]{display:block;box-sizing:border-box;margin:12px 0;padding:11px 13px;border:1px solid #e2e7ec;border-radius:8px;background:#f8fafc;color:#344454;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.note-editor [data-learning-block]::before{display:block;font-size:11px;font-weight:650;color:#687582;margin-bottom:5px;line-height:1.4;content:"Navigation path"}
+.note-editor [data-learning-block="important"]{background:#fff8e9;border-color:#efd9a9;border-left:3px solid #d6a048;color:#59461f}
+.note-editor [data-learning-block="important"]::before{content:"Important";color:#986b1c}
+html:not(.locked-mode) .note-editor [data-learning-block]{cursor:pointer}
+.block-trigger{display:flex;align-items:center;gap:3px;white-space:nowrap;font-size:11px;padding:4px 6px}
+#learningBlockDialog textarea{display:block;width:100%;min-height:100px;resize:vertical;border:1px solid var(--strong);border-radius:7px;padding:10px;font:inherit;margin:10px 0;line-height:1.55}
+#learningBlockDialog .dialog-actions{flex-wrap:wrap}
+#removeBlockBtn{margin-right:auto;color:#a23b3b}
 </style>
 </head>
 <body>
@@ -140,6 +151,7 @@ dialog{width:min(430px,calc(100% - 28px));border:1px solid var(--line);border-ra
 <button type="button" class="tool-btn" id="addImageBtn" title="Upload image (or paste / drop a screenshot)" aria-label="Upload image" data-icon="image"></button>
 <span class="tool-divider"></span>
 <span class="color-group" aria-label="Text color"><button type="button" class="color-dot" data-color="black" title="Black • Normal text" aria-label="Black text"></button><button type="button" class="color-dot" data-color="blue" title="Blue • Key concept" aria-label="Blue text"></button><button type="button" class="color-dot" data-color="green" title="Green • Correct action" aria-label="Green text"></button><button type="button" class="color-dot" data-color="red" title="Red • Warning" aria-label="Red text"></button></span>
+<details id="blockMenu" class="format-more"><summary class="tool-btn block-trigger" title="Insert learning block" aria-label="Insert learning block">+ Block</summary><div class="format-more-menu"><button type="button" data-block-kind="navigation">Navigation path</button><button type="button" data-block-kind="important">Important</button></div></details>
 <details id="formatMore" class="format-more"><summary class="tool-btn" title="More formatting" aria-label="More formatting" data-icon="dots"></summary><div class="format-more-menu"><button type="button" data-cmd="underline">Underline</button><button type="button" data-cmd="removeFormat">Clear formatting</button></div></details>
 <span class="image-actions" id="imageActions" hidden><select id="imageSize" aria-label="Image width" title="Resize selected image"><option value="25">25%</option><option value="50">50%</option><option value="75">75%</option><option value="100">Full</option></select><button type="button" class="tool-btn" id="viewImageBtn" title="Enlarge selected image" aria-label="Enlarge selected image" data-icon="maximize"></button><button type="button" class="tool-btn" id="removeImageBtn" title="Remove selected image" aria-label="Remove selected image" data-icon="trash"></button></span>
 <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp" hidden multiple>
@@ -148,6 +160,7 @@ dialog{width:min(430px,calc(100% - 28px));border:1px solid var(--line);border-ra
 </div>
 <div id="menu" class="menu" hidden></div>
 <dialog id="modal"><form id="modalForm"><h3 id="modalTitle"></h3><p id="modalText"></p><input id="modalInput" autocomplete="off" maxlength="240" aria-label="Name"><div class="dialog-actions"><button type="button" id="modalCancel" class="btn">Cancel</button><button type="submit" id="modalOkay" class="btn primary">Add</button></div></form></dialog>
+<dialog id="learningBlockDialog"><form id="learningBlockForm"><h3 id="learningBlockTitle">Navigation path</h3><p id="learningBlockHint"></p><textarea id="learningBlockText" aria-label="Learning block text" required maxlength="3000"></textarea><div class="dialog-actions"><button type="button" class="btn" id="removeBlockBtn" hidden>Remove</button><button type="button" class="btn" id="cancelBlockBtn">Cancel</button><button type="submit" class="btn primary" id="applyBlockBtn">Insert</button></div></form></dialog>
 <dialog id="githubAuthDialog"><form id="githubAuthForm"><h3>Unlock workspace</h3><p class="github-target">Enter the shared editor password to edit and save Workflow IQ.</p><label for="githubTokenInput">Editor password</label><input id="githubTokenInput" type="password" autocomplete="current-password" spellcheck="false" required placeholder="Enter editor password"><p id="authMessage" role="status"></p><p class="github-auth-note">Unlock again after four hours to continue editing.</p><div class="dialog-actions"><button type="button" id="githubAuthCancel" class="btn">Cancel</button><button type="submit" id="authSubmit" class="btn primary">Unlock</button></div></form></dialog>
 <dialog id="resourceDialog"><form id="resourceForm"><h3 id="resourceDialogTitle">Add reference</h3><label for="resourceKind">Resource type</label><select id="resourceKind"><option value="article">Knowledge article / PEAK</option><option value="website">Website or link</option><option value="video">Video walkthrough</option><option value="file">Downloadable file</option><option value="topic">Related curriculum topic</option></select><label for="resourceTitle">Display title</label><input id="resourceTitle" maxlength="240" placeholder="Resource name" autocomplete="off"><div id="resourceUrlGroup"><label for="resourceUrl">Website URL</label><input id="resourceUrl" maxlength="2048" inputmode="url" placeholder="https://..." autocomplete="off" spellcheck="false"></div><div id="resourceTopicGroup" hidden><label for="resourceTopic">Select related topic</label><select id="resourceTopic"></select></div><div id="resourceFileGroup" hidden><label for="resourceFile">Choose file (up to 2 MB)</label><input id="resourceFile" type="file" accept=".pdf,.xlsx,.xls,.docx,.doc,.pptx,.ppt,.eml,.msg,.txt,.csv"><p class="muted" style="font-size:11px;margin:4px 0">Only upload material approved for public sharing.</p></div><label for="resourcePeak">Reference ID (optional)</label><input id="resourcePeak" maxlength="80" placeholder="e.g. PEAK 1234" autocomplete="off"><label class="inline-check" id="resourceInlineLabel"><input type="checkbox" id="resourceInline" checked> Insert numbered reference in note</label><p id="resourceError" role="status"></p><div class="dialog-actions"><button type="button" class="btn" id="resourceCancel">Cancel</button><button type="submit" class="btn primary" id="resourceSubmit">Add reference</button></div></form></dialog>
 <dialog id="imageViewer" aria-label="Expanded note image"><div class="viewer-head"><strong id="viewerTitle">Note image</strong><div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn" id="viewerZoom" title="Toggle actual size">Actual size</button><button type="button" class="icon-btn" id="viewerClose" title="Close image" aria-label="Close image" data-icon="x"></button></div></div><div class="viewer-body" id="viewerBody"><img id="viewerImage" alt="Expanded note image"></div></dialog>
@@ -206,6 +219,13 @@ function sanitize(html){
  child.setAttribute('loading','lazy');child.setAttribute('tabindex','0');continue;
  }
  if(dangerous.has(child.tagName)){child.remove();continue;}
+ const blockKind=child.tagName==='DIV'&&child.getAttribute('data-learning-block');
+ if(['navigation','important'].includes(blockKind)){
+  const value=(child.textContent||'').trim().slice(0,3000);
+  if(!value){child.remove();continue;}
+  for(const a of [...child.attributes])child.removeAttribute(a.name);
+  child.setAttribute('data-learning-block',blockKind);child.setAttribute('contenteditable','false');child.textContent=value;continue;
+ }
  const ref=child.tagName==='SPAN'&&imageIdPattern.test(child.getAttribute('data-ref')||'')?child.getAttribute('data-ref'):null;
  const color=noteColor(child.getAttribute('data-note-color'))||noteColor(child.getAttribute('color'))||noteColor(child.style?.color);
  const checklist=child.tagName==='UL'&&child.getAttribute('data-checklist')==='true';
@@ -257,6 +277,7 @@ const viewKey='ic-learning-hub-view-v2:'+location.pathname;
 const workerUrl='https://blueprintiq-save.gowthamunity.workers.dev';
 const onGitHub=location.hostname==='6502-cloud.github.io'&&(location.pathname==='/BlueprintIQ'||location.pathname.startsWith('/BlueprintIQ/'));
 let lastSavedAt=Number(embedded.savedAt)||null,repositoryOrganized=embedded.repositoryOrganized===true;
+let baseTree=null;
 let editorSession=null,githubBaseSha=null,authResolve=null,authBusy=false,selectedImage=null,imageRange=null,addingImages=false;
 
 function all(nodes=tree){return nodes.flatMap(n=>[n,...all(n.children)]);}
@@ -285,7 +306,7 @@ $('toggleLeft').onclick=()=>togglePanel('left');$('toggleRight').onclick=()=>tog
 $('undoBtn').onclick=undo;$('redoBtn').onclick=redo;
 function grip(n){return '<span class="drag-handle" draggable="'+String(!locked)+'" data-drag-id="'+escapeHtml(n.id)+'" title="Drag to reorder or move" aria-label="Drag '+escapeHtml(n.title)+'" role="button" tabindex="'+(locked?-1:0)+'">'+svg('grip',true)+'</span>';}
 function mobile(panel){mobilePanel=panel;document.querySelectorAll('.panel').forEach(e=>e.classList.toggle('mobile-active',e.id===panel+'Panel'));document.querySelectorAll('[data-panel]').forEach(e=>e.classList.toggle('active',e.dataset.panel===panel));scheduleView();}
-function applyLock(){if(locked){clearImageSelection();$('formatMore').open=false;}document.documentElement.classList.toggle('locked-mode',locked);const b=$('lockBtn');b.classList.toggle('editing',!locked);b.setAttribute('aria-pressed',String(!locked));b.setAttribute('aria-label',locked?'Unlock workspace':'Lock workspace');b.title=locked?'Unlock to edit (Ctrl+Shift+L)':'Lock workspace (Ctrl+Shift+L)';b.querySelector('[data-icon]').innerHTML=svg(locked?'lock':'unlock',true);$('lockLabel').textContent=locked?'Unlock':'Lock';$('noteTitle').readOnly=locked;$('noteEditor').setAttribute('contenteditable',String(!locked));$('noteEditor').setAttribute('aria-readonly',String(locked));$('emptyNoteText').textContent=locked?'Click a scenario or note page to read it.':'Click a scenario or add a note page to start writing.';document.querySelectorAll('[data-drag-id]').forEach(h=>{h.draggable=!locked;h.tabIndex=locked?-1:0;});renderResources();renderNoteNavigation();refreshDirty();}
+function applyLock(){if(locked){clearImageSelection();$('formatMore').open=false;$('blockMenu').open=false;}document.documentElement.classList.toggle('locked-mode',locked);const b=$('lockBtn');b.classList.toggle('editing',!locked);b.setAttribute('aria-pressed',String(!locked));b.setAttribute('aria-label',locked?'Unlock workspace':'Lock workspace');b.title=locked?'Unlock to edit (Ctrl+Shift+L)':'Lock workspace (Ctrl+Shift+L)';b.querySelector('[data-icon]').innerHTML=svg(locked?'lock':'unlock',true);$('lockLabel').textContent=locked?'Unlock':'Lock';$('noteTitle').readOnly=locked;$('noteEditor').setAttribute('contenteditable',String(!locked));$('noteEditor').setAttribute('aria-readonly',String(locked));$('emptyNoteText').textContent=locked?'Click a scenario or note page to read it.':'Click a scenario or add a note page to start writing.';document.querySelectorAll('[data-drag-id]').forEach(h=>{h.draggable=!locked;h.tabIndex=locked?-1:0;});renderResources();renderNoteNavigation();refreshDirty();}
 function setLocked(value){if(value===locked)return;if(value){persist();hideMenu();finishDrag();if($('modal').open){$('modal').close();modalAction=null;}}locked=value;applyLock();scheduleView();}
 async function toggleWorkspaceLock(){
  if(!onGitHub){setLocked(!locked);return;}
@@ -310,7 +331,7 @@ function treeNode(n,level,code){const branch=allowed[n.type].length>0,has=n.chil
 function renderCenter(){const cat=find(categoryId);if(!cat||cat.type!=='category'){const c=counts(tree);$('centerStatus').textContent='Master curriculum';$('center').innerHTML='<div class="page-heading"><h1>Master Curriculum</h1><button class="btn" data-action="new-category">'+svg('plus',true)+' Add category</button></div><div class="stats four">'+stat('Categories',c.category)+stat('Topics',c.topic)+stat('Subtopics',c.subtopic)+stat('Business scenarios',c.scenario)+'</div><div class="overview-list">'+tree.map((n,i)=>{const k=counts([n]);return '<div class="overview-card drop-target" data-drop-id="'+escapeHtml(n.id)+'">'+grip(n)+'<button class="nav-select" style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:left;padding:0" data-action="category" data-id="'+escapeHtml(n.id)+'">'+svg('folder')+'<span class="nav-number">'+pad(i+1)+'</span><div><strong>'+escapeHtml(n.title)+'</strong><small>'+k.topic+' topics · '+k.subtopic+' subtopics · '+k.scenario+' scenarios'+(k.note?' · '+k.note+' notes':'')+'</small></div>'+svg('right')+'</button></div>';}).join('')+'</div>';return;}
 const c=counts([cat]),code=pad(tree.indexOf(cat)+1);$('centerStatus').textContent=c.note?c.note+' note pages':'';$('center').innerHTML='<div class="breadcrumb">Master curriculum / Category '+code+'</div><div class="page-heading"><h1><span class="category-heading-number">'+code+'</span>'+escapeHtml(cat.title)+'</h1><div class="heading-actions">'+actionButton('add-menu',cat.id,'plus','Add heading or note page','add')+actionButton('edit-menu',cat.id,'dots','Manage category')+'</div></div><div class="stats">'+stat('Topics',c.topic)+stat('Subtopics',c.subtopic)+stat('Scenarios',c.scenario)+'</div><div class="tree-card"><div class="tree-header"><h2>Topics and subtopics</h2><div class="tree-controls"><button class="btn" data-action="expand-all">Expand all</button><button class="btn" data-action="collapse-all">Collapse all</button></div></div>'+(()=>{let i=0;return cat.children.map(n=>treeNode(n,1,n.type==='topic'?code+'.'+pad(++i):'')).join('');})()+'<button class="add-inline" data-action="add-menu" data-id="'+escapeHtml(cat.id)+'">'+svg('plus',true)+' Add heading or note page</button></div>';}
 function setAllExpanded(expand){const cat=find(categoryId);if(!cat)return;all(cat.children).filter(n=>allowed[n.type].length).forEach(n=>expand?collapsed.delete(n.id):collapsed.add(n.id));renderCenter();scheduleView();}
-function renderEditor(){clearImageSelection();$('headingStyle').value='p';$('formatMore').open=false;const n=find(noteId);if(!n||!['scenario','note'].includes(n.type)){noteId=null;$('emptyNote').hidden=false;$('editorArea').hidden=true;$('closeNote').hidden=true;$('resourcesSection').hidden=true;$('noteNavigation').hidden=true;return;}$('emptyNote').hidden=true;$('editorArea').hidden=false;$('closeNote').hidden=false;$('noteTitle').value=n.title;$('editorPath').textContent=path(n.id).slice(0,-1).map(x=>x.title).join(' / ');$('noteEditor').innerHTML=normalizeReferenceBody(n.body,n.resources||[]);renderResources();renderNoteNavigation();refreshDirty();}
+function renderEditor(){clearImageSelection();$('headingStyle').value='p';$('formatMore').open=false;$('blockMenu').open=false;const n=find(noteId);if(!n||!['scenario','note'].includes(n.type)){noteId=null;$('emptyNote').hidden=false;$('editorArea').hidden=true;$('closeNote').hidden=true;$('resourcesSection').hidden=true;$('noteNavigation').hidden=true;return;}$('emptyNote').hidden=true;$('editorArea').hidden=false;$('closeNote').hidden=false;$('noteTitle').value=n.title;$('editorPath').textContent=path(n.id).slice(0,-1).map(x=>x.title).join(' / ');$('noteEditor').innerHTML=normalizeReferenceBody(n.body,n.resources||[]);renderResources();renderNoteNavigation();refreshDirty();}
 function render(){applyLayout();renderNav();renderCenter();renderEditor();applyLock();updateSticky();scheduleView();}
 function chooseCat(id){persist();categoryId=id||null;noteId=null;render();persist(false);$('centerScroll').scrollTop=0;mobile('center');updateSticky();scheduleView();}
 function openNote(id){persist();const n=find(id);if(!n)return;noteId=id;categoryId=path(id)[0].id;for(const ancestor of path(id).slice(1,-1))collapsed.delete(ancestor.id);if(layout.rightHidden){checkpoint();layout.rightHidden=false;}render();persist(false);$('noteFlow').scrollTop=0;mobile('right');scheduleView();}
@@ -333,6 +354,41 @@ function restoreNoteSelection(range){
  if(!r||!editor.contains(r.commonAncestorContainer)){r=document.createRange();r.selectNodeContents(editor);r.collapse(false);}
  sel.removeAllRanges();sel.addRange(r);return r;
 }
+let blockRange=null,activeBlock=null,activeKind=null,blockNoteId=null;
+$('blockMenu').querySelector('summary').addEventListener('mousedown',()=>{blockRange=captureImageRange();});
+function openLearningBlock(kind,existing=null){
+ if(locked||saving||!find(noteId))return;
+ activeKind=kind;activeBlock=existing;blockNoteId=noteId;
+ const navigation=kind==='navigation';
+ $('learningBlockTitle').textContent=navigation?'Navigation path':'Important';
+ $('learningBlockHint').textContent=navigation?'Enter the navigation steps separated by >.':'Enter the information the IC should not miss.';
+ $('learningBlockText').placeholder=navigation?'Payroll > Employees > Employee Setup > Add Employee':'Type the important information here.';
+ $('learningBlockText').value=existing?(navigation?existing.textContent.replace(/\s*›\s*/g,' > '):existing.textContent):'';
+ $('applyBlockBtn').textContent=existing?'Update':'Insert';$('removeBlockBtn').hidden=!existing;
+ $('blockMenu').open=false;$('learningBlockDialog').showModal();$('learningBlockText').focus();
+}
+document.querySelectorAll('[data-block-kind]').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>openLearningBlock(b.dataset.blockKind);});
+$('noteEditor').addEventListener('click',e=>{const b=e.target.closest?.('[data-learning-block]');if(b&&!locked){e.preventDefault();openLearningBlock(b.dataset.learningBlock,b);}});
+$('learningBlockForm').addEventListener('submit',e=>{
+ e.preventDefault();if(locked||saving||noteId!==blockNoteId)return;
+ const raw=$('learningBlockText').value.trim();if(!raw)return;
+ const value=activeKind==='navigation'?raw.split(/\s*[>›→]\s*|\n+/).map(x=>x.trim()).filter(Boolean).join(' › '):raw;
+ if(!value)return;
+ persist();checkpoint();const editor=$('noteEditor');
+ if(activeBlock&&editor.contains(activeBlock))activeBlock.textContent=value;
+ else{
+  const block=document.createElement('div');block.dataset.learningBlock=activeKind;block.contentEditable='false';block.textContent=value;
+  let target=blockRange?.endContainer;if(target?.nodeType===3)target=target.parentElement;
+  while(target&&target!==editor&&target.parentElement!==editor)target=target.parentElement;
+  if(target&&target!==editor&&editor.contains(target))target.after(block);
+  else editor.append(block);
+  const after=document.createElement('p');after.append(document.createElement('br'));block.after(after);
+ }
+ $('learningBlockDialog').close();queueSave();editor.focus();
+});
+$('removeBlockBtn').onclick=()=>{if(locked||saving||noteId!==blockNoteId||!activeBlock)return;persist();checkpoint();activeBlock.remove();$('learningBlockDialog').close();queueSave();};
+$('cancelBlockBtn').onclick=()=>$('learningBlockDialog').close();
+$('learningBlockDialog').addEventListener('close',()=>{activeBlock=null;blockRange=null;activeKind=null;blockNoteId=null;});
 $('headingStyle').addEventListener('mousedown',()=>{headingRange=captureImageRange();});
 $('headingStyle').onchange=e=>{if(locked)return;const value=e.target.value;restoreNoteSelection(headingRange);document.execCommand('formatBlock',false,value);headingRange=null;queueSave();};
 $('noteEditor').addEventListener('keydown',e=>{
@@ -544,7 +600,9 @@ $('githubAuthForm').addEventListener('submit',async e=>{
  try{
  const result=await workerRequest('/login',{password},null);const latest=validateTree(result.tree);
  if(!result.session||!result.sha)throw Error('The save service did not return an editor session.');
- if(githubBaseSha!==null&&result.sha!==githubBaseSha&&signature()!==lastSavedSignature){throw Error('A newer version exists in GitHub. Your unsaved edits remain in this tab. Save a recovery copy before reloading.');}
+ if(githubBaseSha!==null&&result.sha!==githubBaseSha&&signature()!==lastSavedSignature){
+ editorSession=result.session;finishAuth(true);refreshDirty();return;
+ }
  if(githubBaseSha===null||result.sha!==githubBaseSha){
  // The repository is the authoritative version, even if Pages is still redeploying.
  const priorCategory=categoryId,priorNote=noteId;
@@ -552,7 +610,7 @@ $('githubAuthForm').addEventListener('submit',async e=>{
  noteId=find(priorNote)&&path(priorNote)[0]?.id===categoryId?priorNote:null;
  collapsed=new Set([...collapsed].filter(id=>find(id)));past=[];future=[];lastSavedSignature=signature();render();
  }
- lastSavedAt=Number(result.workspace?.savedAt)||lastSavedAt;repositoryOrganized=result.workspace?.repositoryOrganized===true;githubBaseSha=result.sha;editorSession=result.session;finishAuth(true);refreshDirty();
+ lastSavedAt=Number(result.workspace?.savedAt)||lastSavedAt;repositoryOrganized=result.workspace?.repositoryOrganized===true;baseTree=structuredClone(latest);githubBaseSha=result.sha;editorSession=result.session;finishAuth(true);refreshDirty();
  }catch(error){$('authMessage').textContent=error.message;$('githubTokenInput').select();}
  finally{authBusy=false;$('authSubmit').disabled=false;$('githubAuthCancel').disabled=false;}
 });
@@ -584,31 +642,41 @@ function publishImageRefs(ids){
  const editor=$('noteEditor');for(const img of editor.querySelectorAll('img[data-asset]')){const id=img.dataset.asset;if(ids.has(id)){img.src=IMAGE_BASE+id+'.jpg';img.removeAttribute('data-asset');}}
 }
 async function saveToGitHub(){
- if(addingImages)throw Error('Wait for the image to finish loading, then click Save.');
+ if(addingImages||resourceBusy)throw Error('Wait for the attachment to finish loading, then click Save.');
  if(!await ensureEditorSession()){refreshDirty('Save cancelled');return;}
  $('saveState').textContent='Saving…';$('saveState').className='save-state saving';rememberEditor();
  const prepared=prepareWorkerTree(),saveLayout=structuredClone(layout),workspace={layout:saveLayout,categoryId,noteId};
- const body={protocol:3,expectedSha:githubBaseSha,tree:prepared.tree,workspace,images:prepared.images,files:prepared.files};
+ const before=new Map(all(baseTree||[]).map(n=>[n.id,JSON.stringify([n.title,n.body,n.resources||[]])]));
+ const changedIds=all(prepared.tree).filter(n=>before.get(n.id)!==JSON.stringify([n.title,n.body,n.resources||[]])).map(n=>n.id);
+ const body={protocol:4,expectedSha:githubBaseSha,changedIds,tree:prepared.tree,workspace,images:prepared.images,files:prepared.files};
  let result;
  try{result=await workerRequest('/save',body);}
  catch(error){
  if(error.status===401){editorSession=null;if(!await ensureEditorSession()){refreshDirty('Save cancelled');return;}if(githubBaseSha!==body.expectedSha)throw Error('A newer version is already in GitHub. Your edits remain in this tab.');result=await workerRequest('/save',body);}else throw error;
  }
  if(!result.sha||!result.commit)throw Error('GitHub did not confirm the save. Check your commit history before trying again.');
- rememberEditor();publishImageRefs(prepared.ids);publishFileRefs(prepared.filePaths);githubBaseSha=result.sha;lastSavedSignature=JSON.stringify({tree:prepared.tree,layout:saveLayout});
+ if(!Array.isArray(result.tree))throw Error('The save service needs the latest Worker code. Check the commit history before retrying.');
+ const mergedTree=validateTree(result.tree);
+ // The server returns the merged tree. Discard stale undo history so it cannot undo another editor's work.
+ const previousNote=noteId,previousCategory=categoryId;
+ tree=mergedTree;baseTree=structuredClone(mergedTree);githubBaseSha=result.sha;
+ if(result.merged){past=[];future=[];}else{publishImageRefs(prepared.ids);publishFileRefs(prepared.filePaths);}
+ categoryId=tree.some(n=>n.id===previousCategory)?previousCategory:tree[0]?.id||null;
+ noteId=find(previousNote)&&path(previousNote)[0]?.id===categoryId?previousNote:null;
+ lastSavedSignature=signature();render();
  lastSavedAt=Number(result.savedAt)||Date.now();repositoryOrganized=result.repositoryOrganized===true;refreshDirty();storeView();
 }
-async function saveFile(){if(saving)return;persist();saving=true;$('saveFile').disabled=true;$('saveState').textContent='Saving…';$('saveState').className='save-state saving';try{
+async function saveFile(){if(saving||document.querySelector('dialog[open]'))return;persist();saving=true;$('workspace').inert=true;document.querySelector('.top-actions').inert=true;$('saveFile').disabled=true;$('saveState').textContent='Saving…';$('saveState').className='save-state saving';try{
 if(onGitHub){if(signature()===lastSavedSignature&&repositoryOrganized){refreshDirty();return;}await saveToGitHub();return;}
 if(typeof window.showSaveFilePicker==='function'){if(!fileHandle)fileHandle=await window.showSaveFilePicker({suggestedName:suggestedName(),types:[{description:'HTML workspace',accept:{'text/html':['.html']}}]});const html=makeHtml(),writtenSignature=signature();const writable=await fileHandle.createWritable();try{await writable.write(html);await writable.close();}catch(error){try{await writable.abort();}catch(_){}throw error;}lastSavedSignature=writtenSignature;lastSavedAt=Date.now();refreshDirty();}
 else{const html=makeHtml();downloadHtml(html);lastSavedSignature=signature();refreshDirty('HTML copy prepared');$('noteStatus').textContent='A new HTML copy was prepared. Reopen it to continue.';}
 }catch(error){if(onGitHub){refreshDirty('Not saved');dialog({title:'Save not completed',text:(error.message||'The file was not saved. Please try again.')+'\nIf needed, download a recovery copy to preserve your edits.',input:false,confirm:'Recovery copy',onOK:()=>downloadHtml(makeHtml())});}else if(error?.name==='AbortError'){refreshDirty('Save cancelled');}else{fileHandle=null;refreshDirty();dialog({title:'Direct file save unavailable',text:'Your browser blocked the direct write. Save an updated HTML copy instead, then reopen that file.',input:false,confirm:'Save HTML copy',onOK:()=>{downloadHtml(makeHtml());lastSavedSignature=signature();refreshDirty('HTML copy prepared');}});}}
-finally{saving=false;$('saveFile').disabled=false;}}
+finally{saving=false;$('workspace').inert=false;document.querySelector('.top-actions').inert=false;$('saveFile').disabled=false;}}
 $('saveFile').onclick=saveFile;
 setInterval(()=>{const el=$('saveState');if(!saving&&signature()===lastSavedSignature&&/^(Saved|Last saved)/.test(el.textContent))el.textContent=savedLabel();},30000);
 window.addEventListener('beforeunload',e=>{storeView();rememberEditor();if(signature()!==lastSavedSignature){e.preventDefault();e.returnValue='';}});
 window.addEventListener('resize',()=>{hideMenu();applyLayout();});window.addEventListener('scroll',hideMenu,true);window.addEventListener('pagehide',storeView);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')storeView();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')hideMenu();const editingField=e.target.closest?.('input,textarea,[contenteditable="true"]');if(e.key==='?'&&!editingField&&!$('modal').open){e.preventDefault();shortcutHelp();return;}if(!(e.ctrlKey||e.metaKey))return;const key=e.key.toLowerCase();if(key==='s'){e.preventDefault();saveFile();}else if(key==='l'&&e.shiftKey){e.preventDefault();toggleWorkspaceLock();}else if(!locked&&key==='z'&&!editingField){e.preventDefault();e.shiftKey?redo():undo();}else if(!locked&&key==='y'&&!editingField){e.preventDefault();redo();}});
+document.addEventListener('keydown',e=>{if(saving)return;if(e.key==='Escape')hideMenu();const editingField=e.target.closest?.('input,textarea,[contenteditable="true"]');if(e.key==='?'&&!editingField&&!$('modal').open){e.preventDefault();shortcutHelp();return;}if(!(e.ctrlKey||e.metaKey))return;const key=e.key.toLowerCase();if(key==='s'){e.preventDefault();saveFile();}else if(key==='l'&&e.shiftKey){e.preventDefault();toggleWorkspaceLock();}else if(!locked&&key==='z'&&!editingField){e.preventDefault();e.shiftKey?redo():undo();}else if(!locked&&key==='y'&&!editingField){e.preventDefault();redo();}});
 if(noteId&&!find(noteId))noteId=null;restoringView=true;const savedView=readView();resumeView(savedView);lastSavedSignature=signature();render();mobile(mobilePanel);restoreScroll(savedView);requestAnimationFrame(()=>{restoreScroll(savedView);restoringView=false;storeView();});
 // Existing v2 browser-only edits can be carried into this new portable HTML once.
 // Never let local browser storage override a workspace that already contains saved data.
