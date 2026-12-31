@@ -16,14 +16,6 @@ Proposal will have all items needed for integrations, General Ledger Needs, Time
 
 
 
-![image.png](Images/image-1-af1dc3ad.jpg)
-
-
-
-
-
-
-
 
 
 
